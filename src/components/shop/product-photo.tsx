@@ -15,9 +15,10 @@ export function hotspotPosition(photo: Pick<CmsImage, "hotspot"> | undefined): s
   return `${Math.round(h.x * 100)}% ${Math.round(h.y * 100)}%`;
 }
 
-/** next/image can optimise local files and the two CDNs allowed in next.config.ts; anything else is served as is. */
+/** next/image can optimise local files and this project's Sanity photos (see next.config.ts); anything else is served as is. */
 export function isOptimizable(src: string): boolean {
-  return src.startsWith("/") || /^https:\/\/(cdn\.sanity\.io|files\.stripe\.com)\//.test(src);
+  const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  return src.startsWith("/") || Boolean(project && src.startsWith(`https://cdn.sanity.io/images/${project}/`));
 }
 
 type Props = {

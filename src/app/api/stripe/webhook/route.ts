@@ -1,7 +1,6 @@
 import { createElement } from "react";
-import { after } from "next/server";
 import type Stripe from "stripe";
-import { OrderCustomerEmail, orderCustomerText } from "@/emails/order-customer";
+import { OrderCustomerEmail, orderCustomerSubject, orderCustomerText } from "@/emails/order-customer";
 import { OrderKristineEmail, orderKristineText } from "@/emails/order-kristine";
 import { getPickupLocations } from "@/lib/cms";
 import { orderFromSession } from "@/lib/cart-order";
@@ -14,12 +13,15 @@ import { getStripe } from "@/lib/stripe";
 
 /*
   Stripe calls this after a Checkout Session is paid. We verify the signature,
-  answer 200 straight away and do the work afterwards. Sessions with
-  metadata.kind "event" are paid event sign-ups and go to the events lane
-  (handleEventCheckoutCompleted); every other session is a bagværk order:
-  the baking list to Kristine and a receipt to the customer. Processed event
-  ids are remembered in memory so a Stripe retry to the same instance does
-  not send twice.
+  then do the work before answering: sessions with metadata.kind "event" are
+  paid event sign-ups (handleEventCheckoutCompleted), sessions with kind
+  "bakery" are bagværk orders (the baking list to Kristine and a receipt to
+  the customer). Anything else in the Stripe account is ignored.
+
+  The baking list is the only record Kristine works from, so if it cannot be
+  sent we answer 500 and Stripe tries again (for up to three days). Every
+  email carries an idempotency key built from the session id, so a retry,
+  or the same event reaching two server instances, never sends anything twice.
 */
 
 export const runtime = "nodejs";
@@ -35,49 +37,44 @@ function remember(id: string) {
   }
 }
 
-async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session) {
-  try {
-    const [lineItems, locations] = await Promise.all([
-      stripe.checkout.sessions.listLineItems(session.id, { limit: 100, expand: ["data.price.product"] }),
-      getPickupLocations({ includeInactive: true }),
-    ]);
-    const order = orderFromSession(session, lineItems.data);
-    const location = locations.find((l) => l.id === order.locationId);
-    const address = location ? locationDetails(location) : "";
-    const day = order.pickupDate ? formatDayDate(order.pickupDate) : "ukendt dag";
+/** Sends the baking list and the receipt. True when Kristine's baking list went out. Throws if Stripe or Sanity fails. */
+async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session): Promise<boolean> {
+  const [lineItems, locations] = await Promise.all([
+    stripe.checkout.sessions.listLineItems(session.id, { limit: 100, expand: ["data.price.product"] }),
+    getPickupLocations({ includeInactive: true }),
+  ]);
+  const order = orderFromSession(session, lineItems.data);
+  const location = locations.find((l) => l.id === order.locationId);
+  const address = location ? locationDetails(location) : "";
+  const mapsUrl = location?.mapsUrl || undefined;
+  const day = order.pickupDate ? formatDayDate(order.pickupDate) : "ukendt dag";
 
-    const [toKristine, toCustomer] = await Promise.all([
-      sendEmail({
-        to: EMAIL_TO,
-        subject: `Ny bestilling til ${day}${order.locationName ? `, ${order.locationName}` : ""}: ${order.customerName || "ukendt navn"}`,
-        react: createElement(OrderKristineEmail, { order, address }),
-        text: orderKristineText(order, address),
-        replyTo: order.email || undefined,
-      }),
-      order.email
-        ? sendEmail({
-            to: order.email,
-            subject: `Din bestilling hos ${site.name}`,
-            react: createElement(OrderCustomerEmail, { order, address }),
-            text: orderCustomerText(order, address),
-            replyTo: site.email,
-          })
-        : Promise.resolve({ ok: true as const, skipped: true }),
-    ]);
+  // One after the other, to stay under Resend's per-second limit.
+  const toKristine = await sendEmail({
+    to: EMAIL_TO,
+    subject: `Ny bestilling til ${day}${order.locationName ? `, ${order.locationName}` : ""}: ${order.customerName || "ukendt navn"}`,
+    react: createElement(OrderKristineEmail, { order, address }),
+    text: orderKristineText(order, address),
+    replyTo: order.email || undefined,
+    idempotencyKey: `order/${session.id}/kristine`,
+  });
+  const toCustomer = order.email
+    ? await sendEmail({
+        to: order.email,
+        subject: orderCustomerSubject(order),
+        react: createElement(OrderCustomerEmail, { order, address, mapsUrl }),
+        text: orderCustomerText(order, address, mapsUrl),
+        replyTo: site.email,
+        idempotencyKey: `order/${session.id}/customer`,
+      })
+    : ({ ok: true, skipped: true } as const);
 
-    if (!toKristine.ok) console.error("[webhook] bagesedlen kunne ikke sendes", order.orderNo, toKristine.error);
-    if (!toCustomer.ok) console.error("[webhook] kvitteringen kunne ikke sendes", order.orderNo, toCustomer.error);
-  } catch (err) {
-    console.error("[webhook] ordren kunne ikke behandles", session.id, err);
+  if (!toCustomer.ok) console.error("[webhook] kvitteringen kunne ikke sendes", order.orderNo, toCustomer.error);
+  if (!toKristine.ok) {
+    console.error("[webhook] bagesedlen kunne ikke sendes, Stripe prøver igen", order.orderNo, toKristine.error);
+    return false;
   }
-}
-
-async function handleEvent(session: Stripe.Checkout.Session) {
-  try {
-    await handleEventCheckoutCompleted(session);
-  } catch (err) {
-    console.error("[webhook] tilmeldingen kunne ikke behandles", session.id, err);
-  }
+  return true;
 }
 
 export async function POST(req: Request) {
@@ -98,16 +95,24 @@ export async function POST(req: Request) {
   }
 
   if (processed.has(event.id)) return Response.json({ received: true, duplicate: true });
-  remember(event.id);
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object;
     const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
-    if (paid) {
-      if (session.metadata?.kind === "event") after(() => handleEvent(session));
-      else after(() => sendOrderEmails(stripe, session));
+    const kind = session.metadata?.kind;
+    if (paid && (kind === "event" || kind === "bakery")) {
+      let sent = false;
+      try {
+        sent = kind === "event" ? await handleEventCheckoutCompleted(session) : await sendOrderEmails(stripe, session);
+      } catch (err) {
+        console.error("[webhook] betalingen kunne ikke behandles, Stripe prøver igen", session.id, err);
+      }
+      if (!sent) return new Response("Kunne ikke sende mails, prøv igen", { status: 500 });
+    } else if (paid) {
+      console.info("[webhook] ignorerer en session, der ikke er fra siden", session.id);
     }
   }
 
+  remember(event.id);
   return Response.json({ received: true });
 }

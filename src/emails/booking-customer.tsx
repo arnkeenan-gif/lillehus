@@ -1,5 +1,5 @@
 import { Hr, Text } from "@react-email/components";
-import { EmailLayout, EmailRow, emailStyles } from "@/emails/_layout";
+import { EmailLayout, EmailRow, EmailSignoff, emailStyles, greeting, onlyRows } from "@/emails/_layout";
 import { site } from "@/lib/site";
 import { bookingRows, type BookingEmailData } from "@/emails/booking-kristine";
 
@@ -9,10 +9,24 @@ export const BOOKING_NEXT_STEPS =
 
 const pre = { whiteSpace: "pre-line" as const };
 
+/** What the customer's copy repeats: the fixed choices only, never the free text from the form. */
+export const BOOKING_COPY_ROWS = [
+  "Dato",
+  "Ønsket spisetid",
+  "Arrangement",
+  "Antal voksne",
+  "Børn 0 til 7 år",
+  "Pizzaer",
+  "Veganske eller glutenfri kuverter",
+  "Dessert",
+  "Cirkapris",
+  "Depositum",
+] as const;
+
 export function BookingCustomerEmail({ data }: { data: BookingEmailData }) {
   return (
     <EmailLayout preview="Vi har fået din forespørgsel på pizzavognen" title="Tak for din forespørgsel">
-      <Text style={emailStyles.text}>Hej {data.name}</Text>
+      <Text style={emailStyles.text}>{greeting(data.name)}</Text>
       <Text style={emailStyles.text}>
         Vi har fået din forespørgsel på pizzavognen til {data.date}. {BOOKING_NEXT_STEPS}
       </Text>
@@ -21,12 +35,10 @@ export function BookingCustomerEmail({ data }: { data: BookingEmailData }) {
       </Text>
       <Hr style={emailStyles.hr} />
       <Text style={emailStyles.small}>Det har du sendt:</Text>
-      {bookingRows(data).map(([label, value]) => (
+      {onlyRows(bookingRows(data), BOOKING_COPY_ROWS).map(([label, value]) => (
         <EmailRow key={label} label={label} value={<span style={pre}>{String(value)}</span>} />
       ))}
-      <Hr style={emailStyles.hr} />
-      <Text style={emailStyles.text}>Vi glæder os til at hygge om jer.</Text>
-      <Text style={emailStyles.text}>Kristine og Nicolas</Text>
+      <EmailSignoff lines={["Vi glæder os til at hygge om jer.", "Kristine og Nicolas"]} />
     </EmailLayout>
   );
 }

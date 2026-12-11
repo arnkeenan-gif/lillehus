@@ -30,7 +30,8 @@ import {
   requiredPizzas,
 } from "@/components/forms/pizza-estimate";
 import { BookingKristineEmail, bookingRows, type BookingEmailData } from "@/emails/booking-kristine";
-import { BookingCustomerEmail, BOOKING_NEXT_STEPS } from "@/emails/booking-customer";
+import { BookingCustomerEmail, BOOKING_COPY_ROWS, BOOKING_NEXT_STEPS } from "@/emails/booking-customer";
+import { onlyRows } from "@/emails/_layout";
 
 /** The second paragraph of the success state; the form shows the first. */
 const SUCCESS = "Kristine vender tilbage og bekræfter pris og dato. Du betaler ikke noget nu. Depositum betales først, når hun har bekræftet.";
@@ -155,6 +156,7 @@ export async function submitPizzaBooking(_prev: FormState, formData: FormData): 
     source: v.source ? optionLabel(SOURCES, v.source) : NOT_GIVEN,
     message: v.message || NOT_GIVEN,
     belowMinimum: v.adults < minAdults,
+    minAdults,
   };
 
   const toKristine = await sendEmail({
@@ -173,7 +175,7 @@ export async function submitPizzaBooking(_prev: FormState, formData: FormData): 
     to: v.email,
     subject: "Din forespørgsel på pizzavognen",
     react: createElement(BookingCustomerEmail, { data }),
-    text: plainText(`Tak for din forespørgsel. ${BOOKING_NEXT_STEPS}`, bookingRows(data), "Kristine og Nicolas"),
+    text: plainText(`Tak for din forespørgsel. ${BOOKING_NEXT_STEPS}`, onlyRows(bookingRows(data), BOOKING_COPY_ROWS), "Kristine og Nicolas"),
     replyTo: EMAIL_TO,
   });
   if (!copy.ok) console.warn("[pizza-booking] kopi til kunden fejlede:", copy.error);

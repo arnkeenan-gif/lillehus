@@ -13,9 +13,10 @@ import { fromSessionMetadata } from "./metadata";
   a paid sign-up started by startEventCheckout in
   src/app/arrangementer/actions.ts. Mails Kristine the sign-up (the guest's
   answers are in the session's metadata) and sends the guest a confirmation.
-  Never throws: a failed email is logged and the payment stands in Stripe.
-  Sessions already handled by this instance are skipped, so a retried
-  webhook does not send the mails twice.
+  Returns true when the mail to Kristine went out (or there was nothing to
+  send); false makes the webhook answer 500 so Stripe tries again. Both
+  mails carry an idempotency key from the session id, so a retry never sends
+  them twice, also when it reaches another server instance.
 */
 
 const handled = new Set<string>();
@@ -29,16 +30,15 @@ function remember(id: string) {
   }
 }
 
-export async function handleEventCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {
+export async function handleEventCheckoutCompleted(session: Stripe.Checkout.Session): Promise<boolean> {
   const details = fromSessionMetadata(session.metadata);
   if (!details) {
     console.warn("[arrangement-betaling] sessionen er ikke en tilmelding til et arrangement", session.id);
-    return;
+    return true;
   }
   const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
-  if (!paid) return;
-  if (handled.has(session.id)) return;
-  remember(session.id);
+  if (!paid) return true;
+  if (handled.has(session.id)) return true;
 
   const email = session.customer_details?.email || session.customer_email || details.email;
   const phone = details.phone || session.customer_details?.phone || "";
@@ -60,28 +60,30 @@ export async function handleEventCheckoutCompleted(session: Stripe.Checkout.Sess
     paid: { totalOere, reference },
   };
 
-  try {
-    const [toKristine, toGuest] = await Promise.all([
-      sendEmail({
-        to: EMAIL_TO,
-        subject: `Betalt tilmelding: ${details.eventTitle}, ${name || "ukendt navn"}`,
-        react: createElement(EventSignupKristineEmail, { data }),
-        text: plainText(`Betalt tilmelding: ${details.eventTitle}`, eventSignupRows(data)),
-        replyTo: email || undefined,
-      }),
-      email
-        ? sendEmail({
-            to: email,
-            subject: `Din tilmelding til ${details.eventTitle}`,
-            react: createElement(EventSignupCustomerEmail, { data }),
-            text: eventSignupCustomerText(data),
-            replyTo: EMAIL_TO,
-          })
-        : Promise.resolve({ ok: true as const, skipped: true }),
-    ]);
-    if (!toKristine.ok) console.error("[arrangement-betaling] mail til Kristine fejlede", session.id, toKristine.error);
-    if (!toGuest.ok) console.error("[arrangement-betaling] bekræftelsen til gæsten fejlede", session.id, toGuest.error);
-  } catch (err) {
-    console.error("[arrangement-betaling] tilmeldingen kunne ikke behandles", session.id, err);
+  // One after the other, to stay under Resend's per-second limit.
+  const toKristine = await sendEmail({
+    to: EMAIL_TO,
+    subject: `Betalt tilmelding: ${details.eventTitle}, ${name || "ukendt navn"}`,
+    react: createElement(EventSignupKristineEmail, { data }),
+    text: plainText(`Betalt tilmelding: ${details.eventTitle}`, eventSignupRows(data)),
+    replyTo: email || undefined,
+    idempotencyKey: `event/${session.id}/kristine`,
+  });
+  const toGuest = email
+    ? await sendEmail({
+        to: email,
+        subject: `Din tilmelding til ${details.eventTitle}`,
+        react: createElement(EventSignupCustomerEmail, { data }),
+        text: eventSignupCustomerText(data),
+        replyTo: EMAIL_TO,
+        idempotencyKey: `event/${session.id}/guest`,
+      })
+    : ({ ok: true, skipped: true } as const);
+  if (!toGuest.ok) console.error("[arrangement-betaling] bekræftelsen til gæsten fejlede", session.id, toGuest.error);
+  if (!toKristine.ok) {
+    console.error("[arrangement-betaling] mail til Kristine fejlede, Stripe prøver igen", session.id, toKristine.error);
+    return false;
   }
+  remember(session.id);
+  return true;
 }

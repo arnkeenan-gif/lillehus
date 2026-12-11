@@ -133,7 +133,12 @@ export async function createCheckoutSession(_prev: CheckoutState, formData: Form
     }
   }
 
-  const order = orderSchema.safeParse(parseJson(formData.get("order")));
+  // The cart is at most 60 lines; refuse anything far larger before parsing it.
+  const rawOrder = formData.get("order");
+  if (typeof rawOrder !== "string" || rawOrder.length > 50_000) {
+    return { errors, message: "Vi kunne ikke læse din kurv. Opdater siden, og prøv igen." };
+  }
+  const order = orderSchema.safeParse(parseJson(rawOrder));
   if (!order.success) return { errors, message: "Vi kunne ikke læse din kurv. Opdater siden, og prøv igen." };
   if (order.data.lines.length === 0) return { errors: { ...errors, order: "Din kurv er tom." }, message: "Din kurv er tom." };
   if (!order.data.pickup) {
@@ -258,6 +263,8 @@ export async function createCheckoutSession(_prev: CheckoutState, formData: Form
     mode: "payment",
     currency: "dkk",
     locale: "da",
+    // The payment page closes after 30 minutes (Stripe's shortest), so nobody pays long after the order deadline.
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     line_items: lineItems,
     customer_email: data.email,
     phone_number_collection: { enabled: true },

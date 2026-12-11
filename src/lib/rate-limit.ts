@@ -6,7 +6,8 @@
  * not as a wall.
  */
 
-const DEFAULT_LIMIT = 5;
+// 8 tries per form per 10 minutes: enough for a customer fixing typos, too few to use the forms as a mail relay.
+const DEFAULT_LIMIT = 8;
 const DEFAULT_WINDOW_MS = 10 * 60 * 1000;
 const SWEEP_EVERY_MS = 5 * 60 * 1000;
 

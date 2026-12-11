@@ -24,6 +24,8 @@ export interface BookingEmailData {
   message: string;
   /** Fewer than the usual minimum of adults; Kristine decides. */
   belowMinimum: boolean;
+  /** The usual minimum of adults, from the pizza settings in the Studio. */
+  minAdults: number;
 }
 
 export function bookingRows(d: BookingEmailData): TextRow[] {
@@ -31,7 +33,7 @@ export function bookingRows(d: BookingEmailData): TextRow[] {
     ["Dato", d.date],
     ["Ønsket spisetid", d.time],
     ["Arrangement", d.eventType],
-    ["Antal voksne", d.belowMinimum ? `${d.adults} (under de sædvanlige 40)` : d.adults],
+    ["Antal voksne", d.belowMinimum ? `${d.adults} (under de sædvanlige ${d.minAdults})` : d.adults],
     ["Børn 0 til 7 år", d.children],
     ["Adresse", d.address],
     ["Pizzaer", d.pizzas.join("\n")],
@@ -60,7 +62,7 @@ export function BookingKristineEmail({ data }: { data: BookingEmailData }) {
       </Text>
       <Text style={emailStyles.text}>Cirkaprisen er regnet fra priserne på siden, uden kørsel.</Text>
       {data.belowMinimum ? (
-        <Text style={emailStyles.text}>Bemærk: selskabet er under de sædvanlige 40 voksne.</Text>
+        <Text style={emailStyles.text}>Bemærk: selskabet er under de sædvanlige {data.minAdults} voksne.</Text>
       ) : null}
       <Hr style={emailStyles.hr} />
       {bookingRows(data).map(([label, value]) => (

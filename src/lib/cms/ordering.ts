@@ -13,6 +13,7 @@
 import { copenhagenDate } from "@/lib/ordering/dates";
 import { effectiveRule } from "@/lib/ordering/deadline";
 import { fromSanity } from "./from-sanity";
+import { isSanityConfigured } from "@/sanity/env";
 import {
   fallbackBakeryCategories,
   fallbackBakeryProducts,
@@ -44,7 +45,9 @@ export type * from "./ordering-types";
  */
 export async function getPickupLocations({ includeInactive = false }: { includeInactive?: boolean } = {}): Promise<PickupLocation[]> {
   const today = copenhagenDate();
-  const all = await fromSanity("pickupLocations", sanityPickupLocations, () => fallbackPickupLocations(today));
+  // When Sanity is set up but a request fails, show no dates rather than made-up ones: the checkout then
+  // refuses, instead of selling bread for a day Kristine never opened.
+  const all = await fromSanity("pickupLocations", sanityPickupLocations, () => (isSanityConfigured ? [] : fallbackPickupLocations(today)));
   return all
     .filter((l) => includeInactive || l.active)
     .map((l) => ({ ...l, dates: openDates(l.dates, today) }))

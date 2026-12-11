@@ -24,7 +24,5 @@ export function getStripe(): Stripe | null {
   return client;
 }
 
-/** Absolute site origin without a trailing slash, for Stripe success/cancel URLs and images. */
-export function siteOrigin(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
-}
+/** Absolute site origin without a trailing slash, for Stripe success/cancel URLs and images. See site-url.ts. */
+export { siteOrigin } from "@/lib/site-url";

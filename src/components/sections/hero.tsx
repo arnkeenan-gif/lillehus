@@ -15,7 +15,7 @@ const FULL_BLEED_MIN_WIDTH = 1800;
 const MIN_SLIDE_WIDTH = 1000;
 
 export function Hero(props: SectionProps<HeroSection>) {
-  if (props.section.variant === "cover" && props.section.image) return <HeroCover {...props} />;
+  if (props.section.variant === "cover" && (props.section.image || props.section.slides?.length)) return <HeroCover {...props} />;
   return <HeroStacked {...props} />;
 }
 
@@ -25,7 +25,10 @@ export function Hero(props: SectionProps<HeroSection>) {
  * with two underlined links sits at the bottom left of the photo.
  */
 function HeroCover({ section, level: Tag, className }: SectionProps<HeroSection>) {
-  const { heading, text, image, primaryLink, secondaryLink } = section;
+  const { heading, text, primaryLink, secondaryLink } = section;
+  // The single photo is optional when there are slides: fall back to the first one, so an emptied
+  // "Billede" field in the Studio never removes the whole top of the page.
+  const image = section.image ?? section.slides?.[0];
   if (!image) return null;
   const links = [primaryLink, secondaryLink].filter((l): l is NonNullable<typeof l> => Boolean(l));
   const position = image.hotspot

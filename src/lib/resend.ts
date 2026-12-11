@@ -9,8 +9,16 @@ import type { ReactElement } from "react";
  */
 
 const apiKey = process.env.RESEND_API_KEY;
+/**
+ * The sender. In production it falls back to the shop's own address (the
+ * domain must be verified in Resend); Resend's sandbox sender only delivers
+ * to the Resend account owner, so it is used in development only.
+ */
 export const EMAIL_FROM =
-  process.env.EMAIL_FROM ?? "Det lille hus på landet <onboarding@resend.dev>";
+  process.env.EMAIL_FROM?.trim() ||
+  (process.env.NODE_ENV === "production"
+    ? "Det lille hus på landet <bestilling@detlillehuspaalandet.net>"
+    : "Det lille hus på landet <onboarding@resend.dev>");
 export const EMAIL_TO = process.env.EMAIL_TO ?? "kristine.k.h@gmail.com";
 
 let client: Resend | null = null;
@@ -32,6 +40,11 @@ export interface SendEmailInput {
   /** Plain-text fallback. Keep it; some clients and spam filters want it. */
   text: string;
   replyTo?: string;
+  /**
+   * Same key, same email: Resend sends it only once within 24 hours. Used by
+   * the Stripe webhook, so a retried webhook never mails anyone twice.
+   */
+  idempotencyKey?: string;
 }
 
 export type SendEmailResult = { ok: true; id?: string; skipped?: boolean } | { ok: false; error: string };
@@ -49,18 +62,25 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     });
     return { ok: true, skipped: true };
   }
-  try {
-    const { data, error } = await resend.emails.send({
-      from: EMAIL_FROM,
-      to: input.to,
-      subject: input.subject,
-      react: input.react,
-      text: input.text,
-      replyTo: input.replyTo,
-    });
-    if (error) return { ok: false, error: error.message };
-    return { ok: true, id: data?.id };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Ukendt fejl" };
+  const payload = {
+    from: EMAIL_FROM,
+    to: input.to,
+    subject: input.subject,
+    react: input.react,
+    text: input.text,
+    replyTo: input.replyTo,
+  };
+  const options = input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : undefined;
+  // One more try after a short pause when Resend is busy (rate limit) or has a passing server error.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const { data, error } = await resend.emails.send(payload, options);
+      if (!error) return { ok: true, id: data?.id };
+      const retryable = error.name === "rate_limit_exceeded" || error.name === "internal_server_error" || error.name === "application_error";
+      if (!retryable || attempt >= 2) return { ok: false, error: error.message };
+    } catch (err) {
+      if (attempt >= 2) return { ok: false, error: err instanceof Error ? err.message : "Ukendt fejl" };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1200));
   }
 }

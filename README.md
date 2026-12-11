@@ -20,36 +20,34 @@ Alle formularer sender en mail til dig og en kvittering til kunden. Bestillinger
 
 ## Redigér siden i Studio
 
-Du retter alt på siden i Studio: gå til `https://www.detlillehuspaalandet.net/studio` og log ind med den mail, du er inviteret med. Studio er på dansk. Det, du udgiver, er på siden inden for et minut. (Indtil Sanity er sat op, se udviklerdelen, kommer indholdet fra filerne i `content/`.)
+Du retter alt på siden i Studio: gå til `https://www.detlillehuspaalandet.net/studio` og log ind med den mail, du er inviteret med. Studio er på dansk. Det, du udgiver, er på siden inden for et halvt minut. (Indtil Sanity er sat op, se udviklerdelen, kommer indholdet fra filerne i `content/`.)
 
 Menuen til venstre har disse punkter:
 
 | I menuen | Hvad det er |
 |---|---|
-| Forside | Forsiden, bygget af afsnit: toppen med billeder, Tre indgange, bagværk med priser, pizzavognen, det sker, Instagram |
-| Indstillinger | Navn, telefon, mail, adresse, logo og logo i hvidt (det hvide står oven på billederne i toppen), links til Facebook og Instagram, en besked øverst på siden (fx "Lukket i uge 42"), tekst i sidefoden, og hvilken mail bestillingerne sendes til |
-| Åbningstider og steder | Gården med fryseren og torvedagen: dage, klokkeslæt og bemærkninger. Vises på forsiden, under Find os, på kontaktsiden og i sidefoden |
-| Bageri og bestilling | Den almindelige bestillingsfrist, mindste bestilling, en besked øverst i bagværket, og levering, når I begynder på det |
-| Pizzavogn | Indledning, tilbud og priser, pizzaer, desserter, steder og datoer, og det praktiske |
-| Sider | Alle andre sider (Bagværk, Fryser, Kager, Pizzavogn, Arrangementer, Om os, Find os, Kontakt, Firmaaftaler, Levering, Spørgsmål og svar, Handelsbetingelser, Privatlivspolitik). Hver side er en liste af afsnit, du kan skrive i, bytte om på, slette og lægge til. Under Menu og søgning bestemmer du, om siden er i menuen, hvad den hedder der, og hvad Google viser |
-| Afhentningssteder | Gården, Næstved Torv, Sorø, Ringsted og Haslev. Hvert sted har sine egne datoer og tider. Kun aktive steder kan vælges; ved start er det kun Gården |
-| Bagværk | Alle varer, varer efter kategori, og kategorierne (brød, rugbrød, boller, sødt bagværk, croissanter og wienerbrød, cookies og andet sødt) |
+| Forsiden | Forsiden, bygget af afsnit: toppen med billeder, Tre indgange, bagværk med priser, pizzavognen, det sker, Instagram |
+| Andre sider | Alle andre sider (Bagværk, Fryser, Kager, Pizzavogn, Arrangementer, Om os, Find os, Kontakt, Firmaaftaler, Levering, Spørgsmål og svar, Handelsbetingelser, Privatlivspolitik). Hver side er en liste af afsnit, du kan skrive i, bytte om på, slette og lægge til. Under Menu og søgning bestemmer du, om siden er i menuen, hvad den hedder der, og hvad Google viser |
+| Bagværk og priser | Alle varer, varer efter kategori, og kategorierne (brød, rugbrød, boller, sødt bagværk, croissanter og wienerbrød, cookies og andet sødt) |
 | Kager | Kagerne med billeder, pris, valgmuligheder, antal og afsnit som beskrivelse og allergener |
+| Afhentning og datoer | Gården, Næstved Torv, Sorø, Ringsted og Haslev. Hvert sted har sine egne datoer og tider. Kun aktive steder kan vælges; ved start er det kun Gården |
+| Pizzavognen | Indledning, tilbud og priser, pizzaer, desserter, steder og datoer, og det praktiske |
 | Arrangementer | Kommende og tidligere arrangementer, alle arrangementer, arrangementer efter kategori, og kategorierne |
-| Spørgsmål og svar | Spørgsmålene på siden Spørgsmål og svar, samlet i grupper |
-| Instagram-billeder | Striben af billeder på forsiden. Instagram lader os ikke hente dem automatisk, så du lægger selv de nyeste ind |
+| Åbningstider | Gården med fryseren og torvedagen: dage, klokkeslæt og bemærkninger. Vises på forsiden, under Find os, på kontaktsiden og i sidefoden |
+| Kontakt, logo og besked | Navn, telefon, mail, adresse, logo og logo i hvidt (det hvide står oven på billederne i toppen), links til Facebook og Instagram, en besked øverst på siden (fx "Lukket i uge 42"), tekst i sidefoden, og hvilken mail bestillingerne sendes til |
+| Mere | Bestillingsfrist og regler (den almindelige frist, mindste bestilling, en besked øverst i bagværket, levering), Spørgsmål og svar, og Instagram-billeder (striben på forsiden; Instagram lader os ikke hente dem automatisk, så du lægger selv de nyeste ind) |
 
 ### Sådan gør du
 
-**Åbne afhentningsdatoer.** Gå til Afhentningssteder og vælg stedet. Tryk på pilen ved siden af Udgiv og vælg Åbn datoer. Vælg ugedage, klokkeslæt for afhentning og hvor mange uger frem, og tryk Læg datoer ind. Tryk derefter Udgiv. Datoer, der allerede står der, rører den ikke. Du kan også lægge en enkelt dato til under fanen Datoer.
+**Åbne afhentningsdatoer.** Gå til Afhentning og datoer og vælg stedet. Tryk på de tre prikker ved siden af Udgiv og vælg Åbn datoer. Vælg ugedage, klokkeslæt for afhentning og hvor mange uger frem, og tryk Læg datoer ind. Tryk derefter Udgiv. Datoer, der allerede står der, rører den ikke. Du kan også lægge en enkelt dato til under fanen Datoer.
 
 **Lukke en dato** (ferie, helligdag): åbn stedet, find datoen under Datoer, og fjern fluebenet ved Åben for bestilling. Tryk Udgiv. Datoen bliver stående, så du kan åbne den igen.
 
 **Tage et nyt afhentningssted i brug:** åbn stedet, skriv adressen, slå Aktiv til, åbn datoer for det, og tryk Udgiv. Så kan kunderne vælge det.
 
-**Ny vare:** Bagværk, Alle varer, og tryk på blyanten øverst for at lave en ny. Skriv navn, vælg kategori, skriv prisen i øre, en kort beskrivelse og træk et billede ind. Tryk Generer ved Adresse, og tryk Udgiv. Slå Vis på siden fra for at skjule en vare uden at slette den. Slå Kan bestilles på siden fra, hvis varen skal stå med pris, men ikke kan bestilles lige nu.
+**Ny vare:** Bagværk og priser, Alle varer, og tryk på plusset øverst for at lave en ny. Skriv navn, vælg kategori, skriv prisen i øre, en kort beskrivelse og træk et billede ind. Adressen laver sig selv ud fra navnet. Tryk Publicér. Slå Vis på siden fra for at skjule en vare uden at slette den. Slå Kan bestilles på siden fra, hvis varen skal stå med pris, men ikke kan bestilles lige nu.
 
-**Ny kategori:** Bagværk, Kategorier. Rækkefølgen styrer du med tallet i Rækkefølge (10, 20, 30 giver plads til at skyde en ny ind). En kategori uden varer vises ikke.
+**Ny kategori:** Bagværk og priser, Kategorier. Rækkefølgen styrer du med tallet i Rækkefølge (10, 20, 30 giver plads til at skyde en ny ind). En kategori uden varer vises ikke.
 
 **Egen bestillingsfrist:** på en kategori, en vare eller en kage kan du sætte en frist, der gælder i stedet for den almindelige, fx tre dage før til en kage.
 
@@ -57,18 +55,18 @@ Menuen til venstre har disse punkter:
 
 **Arrangementer:** Arrangementer, og lav et nyt. Skriv navn, vælg kategori, start, slut og sted. Under Tilmelding og betaling slår du Tilmelding på siden til, hvis gæsterne skal melde sig. Skriv en pris pr. person og slå Betaling ved tilmelding til, hvis de skal betale med det samme. Antal pladser og sidste frist kan udelades. Et arrangement forsvinder selv fra kalenderen, når det er slut.
 
-**Pizzavognens steder og datoer:** Pizzavogn, Steder og datoer.
+**Pizzavognens steder og datoer:** Pizzavognen, Steder og datoer.
 
-**Fryseren:** Sider, Fryser. Teksten og billederne retter du som på de andre sider.
+**Fryseren:** Andre sider, Fryser. Teksten og billederne retter du som på de andre sider.
 
-**Logo:** Indstillinger, Logo og Logo i hvidt. Træk den nye fil ind og tryk Udgiv.
+**Logo:** Kontakt, logo og besked, Logo og Logo i hvidt. Træk den nye fil ind og tryk Udgiv.
 
 ### Gode ting at vide
 
 - Priser skrives i øre uden komma: `5500` er 55 kr., `4550` er 45,50 kr. Det står ved hvert prisfelt.
 - Billeder trækker du ind fra skrivebordet. Tryk på billedet og vælg Rediger for at sætte punktet, der altid skal med i udsnittet, og skriv i feltet under billedet, hvad det viser. Brug jpg, gerne 1600 til 2400 pixels på den lange led.
 - Intet er ude på siden, før du trykker Udgiv. Tryk på de tre prikker for at fortryde ændringer, du ikke har udgivet.
-- Indstillinger, Åbningstider og steder, Bageri og bestilling og Pizzavogn findes kun i et eksemplar og kan ikke slettes.
+- Kontakt, logo og besked, Åbningstider, Bestillingsfrist og regler og Pizzavognen findes kun i et eksemplar og kan ikke slettes.
 - Handelsbetingelserne og Spørgsmål og svar nævner afhentning og frist i selve teksten. Ændrer du fristen eller stederne, så ret også teksten der.
 
 ## Til udvikleren

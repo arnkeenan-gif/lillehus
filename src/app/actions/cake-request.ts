@@ -24,7 +24,8 @@ import { addDays, copenhagenDate, pickupTimeText } from "@/lib/ordering/dates";
 import { effectiveRule, isBeforeDeadline, type DeadlineRule } from "@/lib/ordering/deadline";
 import { CAKE_DELIVERY, optionLabel, optionValues } from "@/components/forms/options";
 import { CakeKristineEmail, cakeRows, type CakeEmailData } from "@/emails/cake-kristine";
-import { CakeCustomerEmail, CAKE_NEXT_STEPS } from "@/emails/cake-customer";
+import { CakeCustomerEmail, CAKE_COPY_ROWS, CAKE_NEXT_STEPS } from "@/emails/cake-customer";
+import { onlyRows } from "@/emails/_layout";
 
 const SUCCESS = `Tak for din forespørgsel. ${CAKE_NEXT_STEPS}`;
 
@@ -58,7 +59,7 @@ async function sendCakeEmails(data: CakeEmailData, subject: string, formData: Fo
     to: data.email,
     subject: "Din forespørgsel på kage",
     react: createElement(CakeCustomerEmail, { data }),
-    text: plainText(`Tak for din forespørgsel. ${CAKE_NEXT_STEPS}`, cakeRows(data), "Kristine"),
+    text: plainText(`Tak for din forespørgsel. ${CAKE_NEXT_STEPS}`, onlyRows(cakeRows(data), CAKE_COPY_ROWS), "Kristine og Nicolas"),
     replyTo: EMAIL_TO,
   });
   if (!copy.ok) console.warn("[cake-request] kopi til kunden fejlede:", copy.error);

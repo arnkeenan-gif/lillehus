@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { site } from "@/lib/site";
+import { siteOrigin } from "@/lib/site-url";
 
 const figtree = Figtree({
   subsets: ["latin", "latin-ext"],
@@ -11,7 +12,7 @@ const figtree = Figtree({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = siteOrigin();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

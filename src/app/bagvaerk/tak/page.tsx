@@ -37,8 +37,13 @@ export default async function ThanksPage({ searchParams }: Props) {
   }
 
   let session: Stripe.Checkout.Session | null = null;
+  let lineItems: Stripe.LineItem[] = [];
   try {
-    session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ["line_items.data.price.product"] });
+    // The line items separately: an expanded session only carries the first ten.
+    [session, lineItems] = await Promise.all([
+      stripe.checkout.sessions.retrieve(sessionId),
+      stripe.checkout.sessions.listLineItems(sessionId, { limit: 100, expand: ["data.price.product"] }).then((r) => r.data),
+    ]);
   } catch (err) {
     console.error("[tak] kunne ikke hente Stripe-session", err);
   }
@@ -66,7 +71,7 @@ export default async function ThanksPage({ searchParams }: Props) {
     );
   }
 
-  const order = orderFromSession(session, session.line_items?.data ?? []);
+  const order = orderFromSession(session, lineItems);
   const location = order.locationId
     ? (await getPickupLocations({ includeInactive: true })).find((l) => l.id === order.locationId)
     : undefined;

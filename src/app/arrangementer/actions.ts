@@ -74,6 +74,8 @@ export async function startEventCheckout(_prev: FormState, formData: FormData): 
     mode: "payment",
     currency: "dkk",
     locale: "da",
+    // The payment page closes after 30 minutes (Stripe's shortest), so nobody pays long after the sign-up deadline.
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     customer_email: v.email,
     line_items: [
       {
