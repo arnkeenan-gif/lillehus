@@ -14,8 +14,8 @@ export type CmsTag =
   | "faqItem"
   | "instagramPost";
 
-/** How long a Sanity answer may be reused without the webhook. A minute keeps the site fast and Kristine's edits quick to show. */
-export const REVALIDATE_SECONDS = 60;
+/** How long a Sanity answer may be reused without the webhook. 15 seconds: Kristine sees her edit on the site about half a minute after Publicér, and the site stays fast. */
+export const REVALIDATE_SECONDS = 15;
 
 /**
  * client.fetch with Next's cache: reused for a minute and cleared early by

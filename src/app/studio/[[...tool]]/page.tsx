@@ -21,12 +21,32 @@ const hideSiteChrome = `
   body > header, body > footer, body > a[href="#indhold"] { display: none !important; }
 `;
 
+/*
+  Kristine is the only editor, so the Studio shows only what she needs: the
+  menu, the document, Udgiv. Hidden here are Sanity's tools for teams and
+  developers that sanity.config.ts cannot switch off: the drafts and releases
+  menu, the upgrade button, who else is online, the help menu (Sanity's
+  developer docs), the "+" that offers every kind of document at once, the
+  Udgivet/Kladde chips above a document and the "Alle felter" tab.
+*/
+const simplifyStudio = `
+  [data-ui="ReleasesNav"],
+  button:has(svg[data-sanity-icon="bolt"]),
+  #global-presence-menu,
+  [data-testid="button-resources-menu"],
+  [data-testid="new-document-button"],
+  [data-testid="document-perspective-list"],
+  [data-testid="field-group-tabs"] > :has(> [data-testid="group-tab-all-fields"]),
+  [data-testid="group-tab-all-fields"] { display: none !important; }
+`;
+
 export default function StudioPage() {
   if (!isSanityConfigured) return <StudioNotConfigured />;
   return (
     <>
-      <style>{hideSiteChrome}</style>
-      <NextStudio config={config} />
+      <style>{hideSiteChrome + simplifyStudio}</style>
+      {/* Always light: calm, and the same on every computer, whatever the system setting. */}
+      <NextStudio config={config} scheme="light" />
     </>
   );
 }
