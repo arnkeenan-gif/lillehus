@@ -1,3 +1,4 @@
+import { render } from "@react-email/components";
 import { Resend } from "resend";
 import type { ReactElement } from "react";
 
@@ -64,11 +65,21 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     });
     return { ok: true, skipped: true };
   }
+  // Render the HTML here rather than handing Resend the React element: Resend
+  // would import "@react-email/render" on its own, which is not installed (the
+  // renderer ships inside @react-email/components), so every send failed.
+  let html: string;
+  try {
+    html = await render(input.react);
+  } catch (err) {
+    console.error("[mail] kunne ikke lave mailens HTML", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Mailen kunne ikke laves" };
+  }
   const payload = {
     from: EMAIL_FROM,
     to: input.to,
     subject: input.subject,
-    react: input.react,
+    html,
     text: input.text,
     replyTo: input.replyTo,
     ...(input.attachments?.length ? { attachments: input.attachments } : {}),
