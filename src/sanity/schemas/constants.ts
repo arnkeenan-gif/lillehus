@@ -53,7 +53,6 @@ export const FORM_KIND_OPTIONS = [
   { title: "Skriv til os (kontakt)", value: "contact" },
   { title: "Firmaaftale", value: "company" },
   { title: "Kursus, interesse", value: "course" },
-  { title: "Nyhedsbrev", value: "newsletter" },
   { title: "Tilmelding til arrangement", value: "event" },
 ];
 

@@ -12,6 +12,7 @@ import { field, fieldErrors, gate, invalid, plainText, readValues, sendFailure, 
 import { EventSignupKristineEmail, eventSignupRows, type EventSignupEmailData } from "@/emails/event-kristine";
 import { EventSignupCustomerEmail, eventSignupCustomerText } from "@/emails/event-customer";
 import { EVENT_NEXT_STEPS } from "@/lib/events/copy";
+import { shopInbox } from "@/lib/shop-inbox";
 
 /*
   The free sign-up: validates the form, checks again that the event is still
@@ -81,7 +82,7 @@ export async function submitEventSignup(_prev: FormState, formData: FormData): P
   };
 
   const toKristine = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Tilmelding: ${event.title}, ${v.name}`,
     react: createElement(EventSignupKristineEmail, { data }),
     text: plainText(`Tilmelding: ${event.title}`, eventSignupRows(data)),

@@ -26,6 +26,7 @@ import { CAKE_DELIVERY, optionLabel, optionValues } from "@/components/forms/opt
 import { CakeKristineEmail, cakeRows, type CakeEmailData } from "@/emails/cake-kristine";
 import { CakeCustomerEmail, CAKE_COPY_ROWS, CAKE_NEXT_STEPS } from "@/emails/cake-customer";
 import { onlyRows } from "@/emails/_layout";
+import { shopInbox } from "@/lib/shop-inbox";
 
 const SUCCESS = `Tak for din forespørgsel. ${CAKE_NEXT_STEPS}`;
 
@@ -44,7 +45,7 @@ function earliestDate(rule: DeadlineRule, now: number): string {
 
 async function sendCakeEmails(data: CakeEmailData, subject: string, formData: FormData): Promise<FormState> {
   const toKristine = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject,
     react: createElement(CakeKristineEmail, { data }),
     text: plainText("Forespørgsel på kage", cakeRows(data)),

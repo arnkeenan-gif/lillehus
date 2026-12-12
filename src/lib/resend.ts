@@ -45,6 +45,8 @@ export interface SendEmailInput {
    * the Stripe webhook, so a retried webhook never mails anyone twice.
    */
   idempotencyKey?: string;
+  /** Files to attach, e.g. the printable order PDF for Kristine. */
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 export type SendEmailResult = { ok: true; id?: string; skipped?: boolean } | { ok: false; error: string };
@@ -69,6 +71,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     react: input.react,
     text: input.text,
     replyTo: input.replyTo,
+    ...(input.attachments?.length ? { attachments: input.attachments } : {}),
   };
   const options = input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : undefined;
   // One more try after a short pause when Resend is busy (rate limit) or has a passing server error.

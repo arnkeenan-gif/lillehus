@@ -2,10 +2,11 @@
 
 import { createElement } from "react";
 import { z } from "zod";
-import { EMAIL_TO, sendEmail } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import { field, fieldErrors, gate, invalid, MSG, plainText, sendFailure, str, type FormState } from "@/lib/forms";
 import { CONTACT_SUBJECTS, optionLabel, optionValues } from "@/components/forms/options";
 import { ContactKristineEmail, contactRows, type ContactEmailData } from "@/emails/contact-kristine";
+import { shopInbox } from "@/lib/shop-inbox";
 
 const SUCCESS = "Tak for din besked. Kristine svarer, når hun har set den.";
 
@@ -40,7 +41,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   };
 
   const sent = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Besked fra hjemmesiden: ${data.subject}, ${v.name}`,
     react: createElement(ContactKristineEmail, { data }),
     text: plainText("Besked fra hjemmesiden", contactRows(data)),

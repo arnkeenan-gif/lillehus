@@ -6,6 +6,7 @@ import { plainText } from "@/lib/forms";
 import { EMAIL_TO, sendEmail } from "@/lib/resend";
 import { siteOrigin } from "@/lib/stripe";
 import { fromSessionMetadata } from "./metadata";
+import { shopInbox } from "@/lib/shop-inbox";
 
 /*
   Called by the Stripe webhook (src/app/api/stripe/webhook/route.ts, owned by
@@ -62,7 +63,7 @@ export async function handleEventCheckoutCompleted(session: Stripe.Checkout.Sess
 
   // One after the other, to stay under Resend's per-second limit.
   const toKristine = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Betalt tilmelding: ${details.eventTitle}, ${name || "ukendt navn"}`,
     react: createElement(EventSignupKristineEmail, { data }),
     text: plainText(`Betalt tilmelding: ${details.eventTitle}`, eventSignupRows(data)),

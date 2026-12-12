@@ -18,6 +18,11 @@ export interface OrderLine {
   totalOere: number;
   /** The chosen options as read by people: "Kagemand eller kagekone: Kagekone". */
   options: string[];
+  /** The shop's id for the product or cake, from the line's product metadata (for its photo). */
+  productId?: string;
+  kind?: "product" | "cake";
+  /** The photo Stripe showed at checkout, when there was one. */
+  image?: string;
 }
 
 export interface OrderDetails {
@@ -97,6 +102,9 @@ export function orderFromSession(session: Stripe.Checkout.Session, lineItems: St
       unitOere: unit,
       totalOere: li.amount_total,
       options: decodeOptions(product?.metadata?.options),
+      productId: product?.metadata?.productId || undefined,
+      kind: product?.metadata?.kind === "cake" ? "cake" : product?.metadata?.kind === "product" ? "product" : undefined,
+      image: product?.images?.[0] || undefined,
     };
   });
   const subtotalOere = lines.reduce((sum, l) => sum + l.totalOere, 0);

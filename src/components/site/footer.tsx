@@ -4,7 +4,6 @@ import { FacebookLogo, InstagramLogo } from "@phosphor-icons/react/dist/ssr";
 import { getLocations, getOrderingSettings, getPages, getPickupLocations, getSiteSettings } from "@/lib/cms";
 import { deadlineText, hoursText, listDa, upperFirst } from "@/components/cms/text";
 import { Container } from "@/components/ui/container";
-import { NewsletterForm } from "@/components/forms/newsletter-form";
 
 /**
  * The one tinted surface: Kristine's logo large beside the address, the
@@ -78,7 +77,7 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:col-span-5 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:col-span-7 lg:col-start-6 lg:grid-cols-5">
           <div className="lg:col-span-3">
             <p className="font-semibold text-ink">Her finder du os</p>
             <ul className="mt-4 space-y-4 text-ink-2">
@@ -120,13 +119,6 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="lg:col-span-3">
-          <p className="font-semibold text-ink">Nyhedsbrev</p>
-          <p className="mt-4 max-w-[40ch] text-ink-2">Skriv dig op, så får du nyt fra gården på mail.</p>
-          <div className="mt-4 max-w-md">
-            <NewsletterForm />
-          </div>
-        </div>
       </Container>
       <div className="border-t border-line">
         <Container className="flex flex-col gap-1 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-6">

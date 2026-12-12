@@ -2,10 +2,11 @@
 
 import { createElement } from "react";
 import { z } from "zod";
-import { EMAIL_TO, sendEmail } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import { field, fieldErrors, gate, invalid, list, MSG, plainText, sendFailure, str, type FormState } from "@/lib/forms";
 import { COMPANY_FREQUENCY, COMPANY_WANTS, optionLabel, optionValues } from "@/components/forms/options";
 import { CompanyKristineEmail, companyRows, type CompanyEmailData } from "@/emails/firma-kristine";
+import { shopInbox } from "@/lib/shop-inbox";
 
 const SUCCESS = "Tak for din forespørgsel. Kristine svarer, når hun har set den.";
 
@@ -60,7 +61,7 @@ export async function submitCompanyRequest(_prev: FormState, formData: FormData)
   };
 
   const sent = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Firmaforespørgsel: ${v.company}`,
     react: createElement(CompanyKristineEmail, { data }),
     text: plainText("Forespørgsel om firmaaftale", companyRows(data)),

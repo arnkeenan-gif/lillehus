@@ -38,7 +38,7 @@ const line = {
   },
 };
 
-type Props = { order: OrderDetails; address: string };
+type Props = { order: OrderDetails; address: string; hasPdf?: boolean };
 
 function pickupLine(order: OrderDetails): string {
   const time = pickupTimeText(order.pickupFrom, order.pickupTo);
@@ -47,7 +47,7 @@ function pickupLine(order: OrderDetails): string {
     .join(", ");
 }
 
-export function OrderKristineEmail({ order, address }: Props) {
+export function OrderKristineEmail({ order, address, hasPdf = false }: Props) {
   const day = orderDayLabel(order);
   const preview = `${order.customerName || "Ukendt navn"}: ${order.lines.map((l) => `${l.qty} ${l.name}`).join(", ")}`;
 
@@ -80,6 +80,9 @@ export function OrderKristineEmail({ order, address }: Props) {
       <EmailRow label="Telefon" value={order.phone || "Ikke oplyst"} />
       <EmailRow label="E-mail" value={order.email || "Ikke oplyst"} />
       {order.note ? <EmailRow label="Besked" value={order.note} /> : null}
+      {hasPdf ? (
+        <Text style={{ ...emailStyles.text, marginTop: 20 }}>Bagesedlen er vedhæftet som PDF, klar til at printe.</Text>
+      ) : null}
       <Text style={{ ...emailStyles.small, marginTop: 16 }}>Svar på denne mail, hvis du vil skrive til kunden.</Text>
     </EmailLayout>
   );

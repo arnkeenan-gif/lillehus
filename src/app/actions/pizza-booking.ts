@@ -32,6 +32,7 @@ import {
 import { BookingKristineEmail, bookingRows, type BookingEmailData } from "@/emails/booking-kristine";
 import { BookingCustomerEmail, BOOKING_COPY_ROWS, BOOKING_NEXT_STEPS } from "@/emails/booking-customer";
 import { onlyRows } from "@/emails/_layout";
+import { shopInbox } from "@/lib/shop-inbox";
 
 /** The second paragraph of the success state; the form shows the first. */
 const SUCCESS = "Kristine vender tilbage og bekræfter pris og dato. Du betaler ikke noget nu. Depositum betales først, når hun har bekræftet.";
@@ -160,7 +161,7 @@ export async function submitPizzaBooking(_prev: FormState, formData: FormData): 
   };
 
   const toKristine = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Pizzavognen ${data.date}: ${v.name}`,
     react: createElement(BookingKristineEmail, { data }),
     text: plainText("Forespørgsel på pizzavognen", bookingRows(data)),

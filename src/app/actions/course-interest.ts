@@ -2,9 +2,10 @@
 
 import { createElement } from "react";
 import { z } from "zod";
-import { EMAIL_TO, sendEmail } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import { field, fieldErrors, gate, invalid, plainText, sendFailure, str, type FormState } from "@/lib/forms";
 import { CourseInterestKristineEmail, courseInterestRows, type CourseInterestEmailData } from "@/emails/event-kristine";
+import { shopInbox } from "@/lib/shop-inbox";
 
 const SUCCESS = "Tak for din interesse. Kristine skriver til dig, når hun har set din forespørgsel.";
 
@@ -45,7 +46,7 @@ export async function submitCourseInterest(_prev: FormState, formData: FormData)
   };
 
   const sent = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Interesse i kursus: ${data.course}, ${v.name}`,
     react: createElement(CourseInterestKristineEmail, { data }),
     text: plainText("Interesse i et kursus", courseInterestRows(data)),

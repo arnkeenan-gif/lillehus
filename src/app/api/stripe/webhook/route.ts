@@ -7,9 +7,11 @@ import { orderFromSession } from "@/lib/cart-order";
 import { locationDetails } from "@/lib/cart-pickup";
 import { handleEventCheckoutCompleted } from "@/lib/events/stripe";
 import { formatDayDate } from "@/lib/ordering/dates";
-import { EMAIL_TO, sendEmail } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import { site } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
+import { shopInbox } from "@/lib/shop-inbox";
+import { buildOrderPdf, orderPdfFilename } from "@/lib/order-pdf";
 
 /*
   Stripe calls this after a Checkout Session is paid. We verify the signature,
@@ -49,14 +51,23 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
   const mapsUrl = location?.mapsUrl || undefined;
   const day = order.pickupDate ? formatDayDate(order.pickupDate) : "ukendt dag";
 
+  // The baking list as a printable PDF. If it cannot be made, the mail still goes out without it.
+  let pdf: Buffer | null = null;
+  try {
+    pdf = Buffer.from(await buildOrderPdf(order, address));
+  } catch (err) {
+    console.error("[webhook] PDF til bagesedlen kunne ikke laves", order.orderNo, err);
+  }
+
   // One after the other, to stay under Resend's per-second limit.
   const toKristine = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: `Ny bestilling til ${day}${order.locationName ? `, ${order.locationName}` : ""}: ${order.customerName || "ukendt navn"}`,
-    react: createElement(OrderKristineEmail, { order, address }),
+    react: createElement(OrderKristineEmail, { order, address, hasPdf: Boolean(pdf) }),
     text: orderKristineText(order, address),
     replyTo: order.email || undefined,
     idempotencyKey: `order/${session.id}/kristine`,
+    ...(pdf ? { attachments: [{ filename: orderPdfFilename(order), content: pdf }] } : {}),
   });
   const toCustomer = order.email
     ? await sendEmail({

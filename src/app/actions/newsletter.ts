@@ -2,9 +2,10 @@
 
 import { createElement } from "react";
 import { z } from "zod";
-import { EMAIL_TO, getResend, sendEmail } from "@/lib/resend";
+import { getResend, sendEmail } from "@/lib/resend";
 import { field, fieldErrors, gate, readValues, str, type FormState } from "@/lib/forms";
 import { NewsletterKristineEmail } from "@/emails/newsletter-kristine";
+import { shopInbox } from "@/lib/shop-inbox";
 
 const SUCCESS = "Tak, du er tilmeldt.";
 const FAILED = "Vi kunne ikke tilmelde dig lige nu. Prøv igen om lidt.";
@@ -46,7 +47,7 @@ export async function subscribeNewsletter(_prev: FormState, formData: FormData):
   }
 
   const sent = await sendEmail({
-    to: EMAIL_TO,
+    to: await shopInbox(),
     subject: "Ny tilmelding til nyhedsbrevet",
     react: createElement(NewsletterKristineEmail, { email }),
     text: `Ny tilmelding til nyhedsbrevet: ${email}`,
