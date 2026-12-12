@@ -191,5 +191,18 @@ export async function sanityOrderingSettings(): Promise<OrderingSettings | null>
     defaultDeadline: mapDeadline(raw.defaultDeadline) ?? { daysBefore: 2, hour: 18 },
     minOrderOere: Math.max(0, Math.round(num(raw, "minOrderOere", 0))),
     notice: str(raw, "notice") ?? "",
+    holiday: holidayOf(raw),
   };
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "Ferie og lukket": only while switched on and with two valid dates in order. */
+function holidayOf(raw: Raw): OrderingSettings["holiday"] {
+  if (raw.holidayActive !== true) return undefined;
+  const from = str(raw, "holidayFrom");
+  const to = str(raw, "holidayTo");
+  if (!from || !to || !ISO_DATE.test(from) || !ISO_DATE.test(to) || to < from) return undefined;
+  const message = str(raw, "holidayMessage")?.trim();
+  return { from, to, ...(message ? { message } : {}) };
 }

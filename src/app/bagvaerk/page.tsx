@@ -8,6 +8,8 @@ import { getPage, getSiteSettings } from "@/lib/cms";
 import { toClientLocations } from "@/lib/cart-pickup";
 import { generalRule } from "@/lib/ordering/deadline";
 import { getShopCatalog, renderTime } from "@/lib/products";
+import { copenhagenDate } from "@/lib/ordering/dates";
+import { holidayNotice } from "@/lib/ordering/holiday";
 
 /*
   The bagværk shop (Kristine's description, sections 1, 2, 4 to 6): the
@@ -30,6 +32,7 @@ export default async function BakeryPage() {
   const fallbackRule = catalog.settings.defaultDeadline;
   const general = generalRule(rules, fallbackRule);
   const notice = catalog.settings.notice?.trim();
+  const holiday = holidayNotice(catalog.settings.holiday, copenhagenDate());
   const renderedAt = renderTime();
 
   return (
@@ -43,6 +46,7 @@ export default async function BakeryPage() {
         <div className="mx-auto max-w-4xl">
         <h1 className="max-w-[18ch] text-balance text-display font-semibold tracking-tight text-ink">Bagværk</h1>
         <p className="mt-5 max-w-[46ch] text-lead text-ink-2">Oplysninger om allergener kan fås mod forespørgsel.</p>
+        {holiday ? <p className="mt-6 max-w-[62ch] rounded-md bg-rust-tint px-4 py-3 text-ink">{holiday}</p> : null}
         {notice ? <p className="mt-6 max-w-[62ch] rounded-md bg-rust-tint px-4 py-3 text-ink">{notice}</p> : null}
         <div className="mt-8">
           <StartOrderButton />

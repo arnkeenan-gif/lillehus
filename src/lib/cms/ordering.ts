@@ -47,10 +47,17 @@ export async function getPickupLocations({ includeInactive = false }: { includeI
   const today = copenhagenDate();
   // When Sanity is set up but a request fails, show no dates rather than made-up ones: the checkout then
   // refuses, instead of selling bread for a day Kristine never opened.
-  const all = await fromSanity("pickupLocations", sanityPickupLocations, () => (isSanityConfigured ? [] : fallbackPickupLocations(today)));
+  const [all, settings] = await Promise.all([
+    fromSanity("pickupLocations", sanityPickupLocations, () => (isSanityConfigured ? [] : fallbackPickupLocations(today))),
+    getOrderingSettings(),
+  ]);
+  // "Ferie og lukket": no pickup on the closed days. The dates stay in the Studio, so they come back
+  // by themselves when the holiday is shortened or switched off.
+  const holiday = settings.holiday;
+  const open = (date: string) => !holiday || date < holiday.from || date > holiday.to;
   return all
     .filter((l) => includeInactive || l.active)
-    .map((l) => ({ ...l, dates: openDates(l.dates, today) }))
+    .map((l) => ({ ...l, dates: openDates(l.dates, today).filter((d) => open(d.date)) }))
     .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, "da"));
 }
 

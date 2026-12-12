@@ -6,6 +6,7 @@
  */
 import type { StructureResolver } from "sanity/structure";
 import { EllipsisHorizontalIcon } from "@sanity/icons/EllipsisHorizontal";
+import { SunIcon } from "@sanity/icons/Sun";
 import { ClockIcon, CogIcon, DocumentsIcon, HelpCircleIcon, HomeIcon, ImagesIcon, TrolleyIcon } from "./icons";
 import { orderingListItems, orderingSettingsItems } from "./desk/ordering";
 import { eventListItems } from "./desk/events";
@@ -58,6 +59,11 @@ export const structure: StructureResolver = (S) => {
         .title("Åbningstider")
         .icon(ClockIcon)
         .child(S.document().schemaType("hours").documentId("hours").title("Åbningstider")),
+      S.listItem()
+        .id("ferie")
+        .title("Ferie og lukket")
+        .icon(SunIcon)
+        .child(S.document().schemaType("shopSettings").documentId("shopSettings").title("Ferie og lukket")),
       S.listItem()
         .id("siteSettings")
         .title("Kontakt, logo og besked")

@@ -21,11 +21,59 @@ export const shopSettings = defineType({
   type: "document",
   icon: PackageIcon,
   groups: [
-    { name: "bestilling", title: "Bestilling", default: true },
+    { name: "ferie", title: "Ferie og lukket", default: true },
+    { name: "bestilling", title: "Bestilling" },
     { name: "levering", title: "Levering" },
     { name: "gammelt", title: "Gamle felter" },
   ],
   fields: [
+    // Ferie og lukket: one switch and two dates. Pickup days from the first to the last closed day are
+    // hidden everywhere (the date chooser, the cart and the checkout), and the bagværk page says why.
+    defineField({
+      name: "holidayActive",
+      title: "Holder lukket",
+      type: "boolean",
+      group: "ferie",
+      initialValue: false,
+      description:
+        "Slå til, så kan kunderne ikke vælge afhentningsdage fra den første til og med den sidste lukkede dag. Kommer du tidligere tilbage, så ret den sidste dag, eller slå det fra. Skal ferien forlænges, så ret den sidste dag.",
+    }),
+    defineField({
+      name: "holidayFrom",
+      title: "Første lukkede dag",
+      type: "date",
+      group: "ferie",
+      options: { dateFormat: "D. MMMM YYYY" },
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          (context.document as { holidayActive?: boolean } | undefined)?.holidayActive && !value ? "Vælg den første dag, der er lukket." : true,
+        ),
+    }),
+    defineField({
+      name: "holidayTo",
+      title: "Sidste lukkede dag",
+      type: "date",
+      group: "ferie",
+      options: { dateFormat: "D. MMMM YYYY" },
+      description: "Kunderne kan bestille til afhentning igen fra dagen efter.",
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const doc = context.document as { holidayActive?: boolean; holidayFrom?: string } | undefined;
+          if (doc?.holidayActive && !value) return "Vælg den sidste dag, der er lukket.";
+          if (typeof value === "string" && doc?.holidayFrom && value < doc.holidayFrom) return "Den sidste dag skal være samme dag som eller efter den første.";
+          return true;
+        }),
+    }),
+    defineField({
+      name: "holidayMessage",
+      title: "Besked til kunderne",
+      type: "text",
+      rows: 3,
+      group: "ferie",
+      description:
+        "Står øverst i bagværket, til ferien er slut. Står der intet, skriver siden selv: Vi holder ferie fra ... til og med .... Du kan bestille til afhentning igen fra ....",
+      validation: (rule) => rule.max(300),
+    }),
     defineField({
       name: "defaultDeadline",
       title: "Almindelig bestillingsfrist",

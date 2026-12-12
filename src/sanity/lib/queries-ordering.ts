@@ -76,5 +76,9 @@ export const ORDERING_LOCATIONS_QUERY = defineQuery(/* groq */ `*[_type == "pick
 export const ORDERING_SETTINGS_QUERY = defineQuery(/* groq */ `*[_type == "shopSettings" && _id == "shopSettings"][0]{
   "defaultDeadline": defaultDeadline ${DEADLINE},
   minOrderOere,
-  notice
+  notice,
+  holidayActive,
+  holidayFrom,
+  holidayTo,
+  holidayMessage
 }`);

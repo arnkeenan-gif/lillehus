@@ -43,6 +43,11 @@ export interface OrderingSettings {
   minOrderOere?: number;
   /** Kristine's own message at the top of the bagværk page, e.g. a holiday. Empty for none. */
   notice?: string;
+  /**
+   * A closed period ("Ferie og lukket" in the Studio), only while it is switched on. Pickup dates from
+   * `from` to `to`, both included, are not offered. ISO dates; `message` replaces the automatic notice.
+   */
+  holiday?: { from: string; to: string; message?: string };
 }
 
 /* ------------------------------------------------------------------ */
