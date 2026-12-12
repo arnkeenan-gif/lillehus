@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type Stripe from "stripe";
 import { getSiteSettings } from "@/lib/cms";
+import { alertAdmin } from "@/lib/resend";
 import { formatPrice } from "@/lib/format";
 import { MAX_QTY, encodeOptions, metadataValue, type CheckoutField, type CheckoutState } from "@/lib/cart-order";
 import { evaluateCake } from "@/lib/ordering/cake-options";
@@ -227,6 +228,7 @@ export async function createCheckoutSession(_prev: CheckoutState, formData: Form
   const settings = await getSiteSettings();
   const stripe = getStripe();
   if (!stripe) {
+    await alertAdmin("stripe-config", "En kunde kunne ikke betale for bagværk: STRIPE_SECRET_KEY mangler");
     return {
       paymentUnavailable: true,
       message: `Betaling er ikke sat op endnu. Ring eller skriv til os på ${settings.phone}, så tager vi bestillingen manuelt.`,
@@ -299,6 +301,7 @@ export async function createCheckoutSession(_prev: CheckoutState, formData: Form
     url = session.url;
   } catch (err) {
     console.error("[checkout] kunne ikke oprette Stripe-session", err);
+    await alertAdmin("checkout", "En kunde kunne ikke komme til betaling for bagværk (Stripe sagde nej)", err);
   }
   if (!url) {
     return { message: `Vi kunne ikke starte betalingen. Prøv igen om lidt, eller ring til os på ${settings.phone}.` };

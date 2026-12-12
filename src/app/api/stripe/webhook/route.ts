@@ -7,7 +7,7 @@ import { orderFromSession } from "@/lib/cart-order";
 import { locationDetails } from "@/lib/cart-pickup";
 import { handleEventCheckoutCompleted } from "@/lib/events/stripe";
 import { formatDayDate } from "@/lib/ordering/dates";
-import { sendEmail } from "@/lib/resend";
+import { alertAdmin, sendEmail } from "@/lib/resend";
 import { site } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { shopInbox } from "@/lib/shop-inbox";
@@ -57,6 +57,7 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
     pdf = Buffer.from(await buildOrderPdf(order, address));
   } catch (err) {
     console.error("[webhook] PDF til bagesedlen kunne ikke laves", order.orderNo, err);
+    await alertAdmin("pdf", `PDF-bagesedlen til ordre ${order.orderNo} kunne ikke laves (mailen gik ud uden)`, err);
   }
 
   // One after the other, to stay under Resend's per-second limit.
@@ -83,6 +84,7 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
   if (!toCustomer.ok) console.error("[webhook] kvitteringen kunne ikke sendes", order.orderNo, toCustomer.error);
   if (!toKristine.ok) {
     console.error("[webhook] bagesedlen kunne ikke sendes, Stripe prøver igen", order.orderNo, toKristine.error);
+    await alertAdmin("order-mail", `Bagesedlen til ordre ${order.orderNo} kunne ikke sendes til Kristine. Stripe prøver igen.`, toKristine.error);
     return false;
   }
   return true;
@@ -91,7 +93,10 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
 export async function POST(req: Request) {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!stripe || !secret) return new Response("Stripe er ikke sat op", { status: 503 });
+  if (!stripe || !secret) {
+    await alertAdmin("stripe-config", "Stripe-webhooken mangler STRIPE_SECRET_KEY eller STRIPE_WEBHOOK_SECRET");
+    return new Response("Stripe er ikke sat op", { status: 503 });
+  }
 
   const signature = req.headers.get("stripe-signature");
   if (!signature) return new Response("Signatur mangler", { status: 400 });
@@ -102,6 +107,7 @@ export async function POST(req: Request) {
     event = stripe.webhooks.constructEvent(body, signature, secret);
   } catch (err) {
     console.warn("[webhook] ugyldig signatur", err instanceof Error ? err.message : err);
+    await alertAdmin("webhook-signature", "Stripe-webhooken afviste et kald med ugyldig signatur. Passer STRIPE_WEBHOOK_SECRET til webhooken i Stripe?", err);
     return new Response("Ugyldig signatur", { status: 400 });
   }
 
@@ -117,6 +123,7 @@ export async function POST(req: Request) {
         sent = kind === "event" ? await handleEventCheckoutCompleted(session) : await sendOrderEmails(stripe, session);
       } catch (err) {
         console.error("[webhook] betalingen kunne ikke behandles, Stripe prøver igen", session.id, err);
+        await alertAdmin("webhook", `En betaling kunne ikke behandles (${kind === "event" ? "tilmelding" : "bestilling"}). Stripe prøver igen.`, err);
       }
       if (!sent) return new Response("Kunne ikke sende mails, prøv igen", { status: 500 });
     } else if (paid) {

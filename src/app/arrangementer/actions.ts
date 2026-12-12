@@ -9,6 +9,7 @@ import { toSessionMetadata } from "@/lib/events/metadata";
 import { maxPersons, signupState } from "@/lib/events/status";
 import { field, fieldErrors, gate, invalid, isHoneypotFilled, readValues, str, type FormState } from "@/lib/forms";
 import { getStripe, siteOrigin } from "@/lib/stripe";
+import { alertAdmin } from "@/lib/resend";
 
 /*
   A paid sign-up. Validates the form, reads the event again on the server
@@ -122,6 +123,7 @@ export async function startEventCheckout(_prev: FormState, formData: FormData): 
     url = session.url;
   } catch (err) {
     console.error("[arrangement-betaling] kunne ikke oprette Stripe-session", err);
+    await alertAdmin("event-checkout", `En kunde kunne ikke komme til betaling for arrangementet ${event.title}`, err);
   }
   if (!url) return fail(formData, `Vi kunne ikke starte betalingen. Prøv igen om lidt, eller ring til os på ${settings.phone}.`);
 
