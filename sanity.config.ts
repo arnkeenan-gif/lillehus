@@ -64,6 +64,7 @@ export default defineConfig({
         : actions;
     },
     // Keep singletons out of the "new document" menu; they already exist.
-    newDocumentOptions: (prev) => prev.filter((template) => !isSingleton(template.templateId)),
+    // Instagram pictures are not on any page, so they are not offered either.
+    newDocumentOptions: (prev) => prev.filter((template) => !isSingleton(template.templateId) && template.templateId !== "instagramPost"),
   },
 });

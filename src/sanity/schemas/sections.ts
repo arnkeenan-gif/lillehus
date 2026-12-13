@@ -710,5 +710,8 @@ export const sectionTypes = [
   contactSection,
 ];
 
-/** The `_type` names, in the order they appear in the "add section" menu. */
-export const SECTION_TYPE_NAMES = sectionTypes.map((t) => t.name);
+/**
+ * The `_type` names, in the order they appear in the "add section" menu. The Instagram strip stays a known
+ * type (old content keeps working) but is not offered: its pictures are no longer edited in the Studio.
+ */
+export const SECTION_TYPE_NAMES = sectionTypes.map((t) => t.name).filter((name) => name !== "instagramSection");

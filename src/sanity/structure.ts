@@ -7,7 +7,7 @@
 import type { StructureResolver } from "sanity/structure";
 import { EllipsisHorizontalIcon } from "@sanity/icons/EllipsisHorizontal";
 import { SunIcon } from "@sanity/icons/Sun";
-import { ClockIcon, CogIcon, DocumentsIcon, HelpCircleIcon, HomeIcon, ImagesIcon, TrolleyIcon } from "./icons";
+import { ClockIcon, CogIcon, DocumentsIcon, HelpCircleIcon, HomeIcon, TrolleyIcon } from "./icons";
 import { orderingListItems, orderingSettingsItems } from "./desk/ordering";
 import { eventListItems } from "./desk/events";
 import { apiVersion } from "./env";
@@ -90,10 +90,7 @@ export const structure: StructureResolver = (S) => {
                       { field: "sort", direction: "asc" },
                     ]),
                 ),
-              S.documentTypeListItem("instagramPost")
-                .title("Instagram-billeder")
-                .icon(ImagesIcon)
-                .child(S.documentTypeList("instagramPost").title("Instagram-billeder").defaultOrdering([{ field: "sort", direction: "asc" }])),
+              // "Instagram-billeder" is left out (13 December): no page shows them, so editing them changed nothing.
             ]),
         ),
     ]);
