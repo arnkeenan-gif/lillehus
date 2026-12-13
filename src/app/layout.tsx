@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { getSiteSettings } from "@/lib/cms";
 import { Figtree } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/site/header";
@@ -14,19 +15,24 @@ const figtree = Figtree({
 
 const siteUrl = siteOrigin();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: site.name,
-    template: `%s | ${site.name}`,
-  },
-  description: site.tagline,
-  openGraph: {
-    type: "website",
-    locale: "da_DK",
-    siteName: site.name,
-  },
-};
+/** The browser tab's name and the default description follow "Navn" and "Kort beskrivelse" in the Studio. */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings().catch(() => null);
+  const name = settings?.name?.trim() || site.name;
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: name,
+      template: `%s | ${name}`,
+    },
+    description: settings?.tagline?.trim() || site.tagline,
+    openGraph: {
+      type: "website",
+      locale: "da_DK",
+      siteName: name,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#fafaf8",

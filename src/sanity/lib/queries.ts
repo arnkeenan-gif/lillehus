@@ -9,7 +9,7 @@ const IMAGE = /* groq */ `{
   alt,
   hotspot { x, y, width, height },
   crop { top, bottom, left, right },
-  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }
+  asset->{ _id, url, metadata { lqip, isOpaque, dimensions { width, height } } }
 }`;
 
 const LINK = /* groq */ `{ label, href }`;

@@ -12,7 +12,6 @@ import type { SectionProps } from "./types";
 /** Photos at least this wide go edge to edge in the stacked variant. */
 const FULL_BLEED_MIN_WIDTH = 1800;
 /** Slides narrower than this are thumbnails, not hero material, and are left out of the rotation. */
-const MIN_SLIDE_WIDTH = 1000;
 
 export function Hero(props: SectionProps<HeroSection>) {
   if (props.section.variant === "cover" && (props.section.image || props.section.slides?.length)) return <HeroCover {...props} />;
@@ -38,8 +37,8 @@ function HeroCover({ section, level: Tag, className }: SectionProps<HeroSection>
   // (Until 13 December "Billede" was skipped whenever there were slides, so a new photo there never appeared.)
   const all = [section.image, ...(section.slides ?? [])].filter((s): s is CmsImage => Boolean(s));
   const unique = all.filter((s, i) => all.findIndex((t) => t.src === s.src) === i);
-  const bigSlides = unique.filter((s) => (s.width ?? 0) >= MIN_SLIDE_WIDTH);
-  const slides = bigSlides.length > 1 ? bigSlides : null;
+  // No photo is left out for being small: a smaller one just looks a little softer.
+  const slides = unique.length > 1 ? unique : null;
 
   return (
     <section

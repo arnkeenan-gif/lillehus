@@ -42,6 +42,8 @@ export const product = defineType({
       type: "reference",
       group: "varen",
       to: [{ type: "productCategory" }],
+      // No "create new" here: a category made inside this field stays unpublished, and the product would vanish from the shop.
+      options: { disableNew: true },
       description: "Den overskrift, varen står under i bagværket. Nye kategorier laver du under Bagværk, Kategorier.",
       validation: (rule) => rule.required().error("Vælg en kategori."),
     }),

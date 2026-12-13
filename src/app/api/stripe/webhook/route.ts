@@ -50,6 +50,8 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
   const address = location ? locationDetails(location) : "";
   const mapsUrl = location?.mapsUrl || undefined;
   const day = order.pickupDate ? formatDayDate(order.pickupDate) : "ukendt dag";
+  // First, so the PDF and both mails carry the contact details from the Studio.
+  const inbox = await shopInbox();
 
   // The baking list as a printable PDF. If it cannot be made, the mail still goes out without it.
   let pdf: Buffer | null = null;
@@ -62,7 +64,7 @@ async function sendOrderEmails(stripe: Stripe, session: Stripe.Checkout.Session)
 
   // One after the other, to stay under Resend's per-second limit.
   const toKristine = await sendEmail({
-    to: await shopInbox(),
+    to: inbox,
     subject: `Ny bestilling til ${day}${order.locationName ? `, ${order.locationName}` : ""}: ${order.customerName || "ukendt navn"}`,
     react: createElement(OrderKristineEmail, { order, address, hasPdf: Boolean(pdf) }),
     text: orderKristineText(order, address),

@@ -436,7 +436,7 @@ export const eventsSection = defineType({
       title: "Vis også den faste uge",
       type: "boolean",
       initialValue: false,
-      description: "Sætter en tabel med de faste tider fra Åbningstider og steder over datoerne.",
+      description: "Sætter en linje med de faste tider fra Åbningstider og steder over datoerne.",
     }),
     defineField({
       name: "emptyText",

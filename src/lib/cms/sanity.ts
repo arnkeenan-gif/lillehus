@@ -40,7 +40,7 @@ interface SanityImage {
   asset?: {
     _id: string;
     url: string;
-    metadata?: { lqip?: string | null; dimensions?: { width: number; height: number } | null } | null;
+    metadata?: { lqip?: string | null; isOpaque?: boolean | null; dimensions?: { width: number; height: number } | null } | null;
   } | null;
 }
 
@@ -93,6 +93,7 @@ export function mapImage(value: unknown, fallbackAlt = ""): CmsImage | undefined
     width,
     height,
     lqip: img.asset.metadata?.lqip ?? undefined,
+    opaque: typeof img.asset.metadata?.isOpaque === "boolean" ? img.asset.metadata.isOpaque : undefined,
     hotspot,
   };
 }

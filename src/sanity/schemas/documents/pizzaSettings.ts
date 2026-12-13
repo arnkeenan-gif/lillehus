@@ -87,7 +87,7 @@ export const pizzaSettings = defineType({
       type: "text",
       rows: 3,
       group: "tekst",
-      description: "Den første sætning på pizzavognens side og i bookingmailen.",
+      description: "Den første sætning på pizzavognens side.",
       validation: (rule) => rule.required().error("Skriv en indledning.").max(400),
     }),
     defineField({
@@ -111,7 +111,7 @@ export const pizzaSettings = defineType({
       title: "Normal afstand i km",
       type: "number",
       group: "tekst",
-      description: "Bruges i bookingformularens tekst.",
+      description: "Til dine egne noter. Vises ikke på siden.",
       initialValue: 40,
       validation: (rule) => rule.integer().min(0),
     }),

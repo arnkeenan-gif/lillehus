@@ -109,7 +109,7 @@ export const shopSettings = defineType({
       title: "Levering",
       type: "object",
       group: "levering",
-      description: "Bruges på siden om levering. Bestillinger her på siden hentes på det valgte afhentningssted.",
+      description: "Bruges ikke på hjemmesiden endnu: bestillinger hentes på det valgte afhentningssted.",
       fields: [
         defineField({ name: "enabled", title: "Vi leverer", type: "boolean", initialValue: false }),
         defineField({ name: "feeOere", title: "Pris for levering i øre", type: "number", description: "Skriv 4900 for 49 kr.", initialValue: 0, validation: (rule) => rule.integer().min(0) }),

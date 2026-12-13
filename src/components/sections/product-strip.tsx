@@ -24,6 +24,7 @@ function photoOf(product: Product): CmsImage | undefined {
 export async function ProductStrip({ section, level, className }: SectionProps<ProductStripSection>) {
   const [all, ordering] = await Promise.all([section.mode === "auto" ? getProducts() : section.products, getOrderingSettings()]);
   const products = all
+    .filter((product) => product.active !== false)
     .map((product) => ({ product, photo: photoOf(product) }))
     .filter((entry): entry is { product: Product; photo: CmsImage } => Boolean(entry.photo))
     .slice(0, section.limit);

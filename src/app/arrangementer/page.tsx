@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/components/cms/metadata";
 import { EventsOverview } from "@/components/events/events-overview";
@@ -31,6 +32,7 @@ export default async function ArrangementerPage() {
     getEventCategories(),
     getSiteSettings(),
   ]);
+  if (page?.hidden) notFound();
   const { opening, events: eventsSection, course } = splitEventsPage(page);
 
   return (

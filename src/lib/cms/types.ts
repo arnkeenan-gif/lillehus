@@ -28,6 +28,8 @@ export interface CmsImage {
   lqip?: string;
   /** The point Kristine marked as important, 0 to 1 from the top left. Use for object-position. */
   hotspot?: { x: number; y: number };
+  /** False for a picture with see-through parts (a logo); true for an ordinary photo. Unknown when not fetched. */
+  opaque?: boolean;
 }
 
 export interface CmsLink {

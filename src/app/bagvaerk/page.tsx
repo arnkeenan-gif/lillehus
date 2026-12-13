@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Sections } from "@/components/sections/render";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { pageMetadata } from "@/components/cms/metadata";
 import { BakeryCakesBlock } from "@/components/ordering/bakery-cakes-block";
@@ -27,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BakeryPage() {
-  const [catalog, settings] = await Promise.all([getShopCatalog(), getSiteSettings()]);
+  const [catalog, settings, page] = await Promise.all([getShopCatalog(), getSiteSettings(), getPage("bagvaerk")]);
+  if (page?.hidden) notFound();
   const rules = catalog.products.filter((p) => p.canOrder).map((p) => p.rule);
   const fallbackRule = catalog.settings.defaultDeadline;
   const general = generalRule(rules, fallbackRule);
@@ -112,6 +115,8 @@ export default async function BakeryPage() {
       </Container>
 
       <BakeryCakesBlock cakes={catalog.cakes} />
+      {/* Sections Kristine adds to the page "bagvaerk" in the Studio show under the shop. */}
+      {page && page.sections.length > 0 ? <Sections page={page} /> : null}
     </OrderFlowProvider>
   );
 }

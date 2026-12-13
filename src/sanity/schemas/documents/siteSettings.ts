@@ -99,7 +99,7 @@ export const siteSettings = defineType({
       title: "Link til kontrolrapporten",
       type: "url",
       group: "kontakt",
-      description: "Din side på findsmiley.dk. Vises i sidefoden og på Om os.",
+      description: "Din side på findsmiley.dk. Vises i sidefoden.",
       validation: (rule) => rule.uri({ scheme: ["https"] }),
     }),
 

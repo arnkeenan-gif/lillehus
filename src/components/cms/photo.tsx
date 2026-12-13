@@ -92,7 +92,10 @@ export function fitsWidth(image: CmsImage | undefined, displayWidth: number): bo
   return image.width * 1.15 >= displayWidth;
 }
 
-/** The hand-drawn logo and other transparent PNG marks: shown whole, never cropped. */
+/**
+ * The hand-drawn logo and other transparent PNG marks: shown whole, never cropped.
+ * A PNG without see-through parts (a screenshot, a photo saved as PNG) is an ordinary photo.
+ */
 export function isMark(image: CmsImage): boolean {
-  return /\.png(\?.*)?$/i.test(image.src);
+  return /\.png(\?.*)?$/i.test(image.src) && image.opaque !== true;
 }

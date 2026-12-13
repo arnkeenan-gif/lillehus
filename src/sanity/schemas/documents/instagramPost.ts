@@ -20,15 +20,17 @@ export const instagramPost = defineType({
       name: "url",
       title: "Link til opslaget",
       type: "url",
-      description: "Adressen på opslaget på Instagram. Kan udelades, så linker billedet til din profil.",
+      description: "Adressen på opslaget på Instagram. Kan udelades, så er billedet ikke et link.",
       validation: (rule) => rule.uri({ scheme: ["https"] }),
     }),
     defineField({
       name: "sort",
       title: "Rækkefølge",
       type: "number",
-      initialValue: 100,
-      description: "Lavt tal først. Det nyeste billede får det laveste tal.",
+      // A new picture starts at 0, so it is shown first without Kristine touching this field. (It started at
+      // 100 until 13 December, which put every new picture last, behind the "Antal billeder" cut-off.)
+      initialValue: 0,
+      description: "Lavt tal først. Et nyt billede kommer automatisk først.",
       validation: (rule) => rule.integer().min(0),
     }),
   ],

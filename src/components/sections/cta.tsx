@@ -51,22 +51,39 @@ export function Cta({ section, level: Tag, className }: SectionProps<CtaData>) {
     );
   }
 
+  // The paper tone shows the photo too (it was ignored until 13 December): beside the words from lg, under them on a phone.
   return (
     <section className={className}>
-      <Container>
-        {heading ? (
-          <SectionHeading as={Tag} className="max-w-[20ch] text-balance">
-            {heading}
-          </SectionHeading>
-        ) : null}
-        <div className="max-w-[62ch]">
-          {text ? <p className="mt-4 text-lead text-ink-2">{text}</p> : null}
-          <div className={cn(heading || text ? "mt-8" : undefined)}>
-            <Button href={link.href} size="lg">
-              {link.label}
-            </Button>
+      <Container className={image ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-12" : undefined}>
+        <div className={image ? "lg:col-span-7" : undefined}>
+          {heading ? (
+            <SectionHeading as={Tag} className="max-w-[20ch] text-balance">
+              {heading}
+            </SectionHeading>
+          ) : null}
+          <div className="max-w-[62ch]">
+            {text ? <p className="mt-4 text-lead text-ink-2">{text}</p> : null}
+            <div className={cn(heading || text ? "mt-8" : undefined)}>
+              <Button href={link.href} size="lg">
+                {link.label}
+              </Button>
+            </div>
           </div>
         </div>
+        {image ? (
+          <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-paper-2 lg:col-span-5">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              placeholder={image.lqip ? "blur" : "empty"}
+              blurDataURL={image.lqip}
+              style={image.hotspot ? { objectPosition: `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%` } : undefined}
+              className="object-cover"
+            />
+          </div>
+        ) : null}
       </Container>
     </section>
   );
