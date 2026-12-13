@@ -6,7 +6,7 @@ import { CmsPhoto } from "@/components/cms/photo";
 import { CoverHeaderMode } from "@/components/site/cover-header-mode";
 import { HeroSlideshow } from "./hero-slideshow";
 import { cn } from "@/lib/cn";
-import type { HeroSection } from "@/lib/cms";
+import type { CmsImage, HeroSection } from "@/lib/cms";
 import type { SectionProps } from "./types";
 
 /** Photos at least this wide go edge to edge in the stacked variant. */
@@ -34,7 +34,11 @@ function HeroCover({ section, level: Tag, className }: SectionProps<HeroSection>
   const position = image.hotspot
     ? `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%`
     : "50% 50%";
-  const bigSlides = (section.slides ?? []).filter((s) => (s.width ?? 0) >= MIN_SLIDE_WIDTH);
+  // Every photo Kristine puts in the top is shown: "Billede" first, then the slides, each once.
+  // (Until 13 December "Billede" was skipped whenever there were slides, so a new photo there never appeared.)
+  const all = [section.image, ...(section.slides ?? [])].filter((s): s is CmsImage => Boolean(s));
+  const unique = all.filter((s, i) => all.findIndex((t) => t.src === s.src) === i);
+  const bigSlides = unique.filter((s) => (s.width ?? 0) >= MIN_SLIDE_WIDTH);
   const slides = bigSlides.length > 1 ? bigSlides : null;
 
   return (

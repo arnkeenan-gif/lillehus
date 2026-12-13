@@ -56,7 +56,7 @@ export const heroSection = defineType({
       validation: (rule) => rule.required().error("Skriv en overskrift.").max(80),
     }),
     text("En sætning under overskriften. Højst 25 ord."),
-    defineField({ name: "image", title: "Billede", type: "photo", description: "Toppens billede. Brug et stort, skarpt foto." }),
+    defineField({ name: "image", title: "Billede", type: "photo", description: "Det første billede øverst på siden. Brug et stort, skarpt foto." }),
     defineField({
       name: "variant",
       title: "Udseende",
@@ -70,7 +70,7 @@ export const heroSection = defineType({
       type: "array",
       of: [defineArrayMember({ type: "photo" })],
       description:
-        "Læg to eller flere billeder ind, så skifter toppen mellem dem af sig selv. Brug kun skarpe billeder på mindst 1800 px i bredden. Med ét billede står toppen stille.",
+        "Billederne her skifter af sig selv efter billedet ovenover. Alle billeder vises. Vil du have et billede væk, så fjern det her. Brug skarpe billeder fra en telefon eller et kamera.",
       hidden: ({ parent }) => parent?.variant !== "cover",
     }),
     defineField({

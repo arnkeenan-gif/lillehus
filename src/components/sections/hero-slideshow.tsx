@@ -9,11 +9,6 @@ function position(image: CmsImage): string {
   return image.hotspot ? `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%` : "50% 50%";
 }
 
-/** Phone photos are square or portrait; a wide band would stretch and crop them. */
-function isLandscape(image: CmsImage): boolean {
-  return (image.width ?? 1) / (image.height ?? 1) >= 1.3;
-}
-
 function Panel({ slides, current, priorityIndex }: { slides: CmsImage[]; current: number; priorityIndex: number }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -39,9 +34,9 @@ function Panel({ slides, current, priorityIndex }: { slides: CmsImage[]; current
 
 /**
  * The cover hero's photographs, crossfading every few seconds while the
- * words stay put. Square and portrait photos are shown two at a time on
- * wide screens, side by side and edge to edge, so nothing is stretched;
- * a landscape photo fills the band alone. Stops under reduced motion and
+ * words stay put. On wide screens two photos are shown at a time, in two
+ * equal halves edge to edge, and every photo, upright or wide, is scaled
+ * and cropped to fill its half around its focus point. Stops under reduced motion and
  * while the tab is hidden, and carries a small pause button.
  */
 export function HeroSlideshow({ slides, intervalSeconds }: { slides: CmsImage[]; intervalSeconds: number }) {
@@ -49,7 +44,9 @@ export function HeroSlideshow({ slides, intervalSeconds }: { slides: CmsImage[];
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const n = slides.length;
-  const split = n >= 2 && !isLandscape(slides[0]);
+  // Always two equal panels side by side on a computer, whatever shape the photos have: each photo
+  // is scaled and cropped to fill its half (Kristine's chosen focus point stays in view).
+  const split = n >= 2;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
